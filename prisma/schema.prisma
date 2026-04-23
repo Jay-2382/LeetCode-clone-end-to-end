@@ -1,0 +1,103 @@
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id         Int       @id @default(autoincrement())
+  name       String
+  email      String?   @unique
+  createdAt  DateTime  @default(now())
+   
+  roleId   Int?
+  role     Role?   @relation(fields: [roleId], references: [id])
+  accounts   AuthAccount[]
+  sessions   Session[]
+}
+
+model Role {
+  id          Int          @id @default(autoincrement())
+  name        String       @unique
+
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+}
+
+model RolePermission {
+  roleId       Int
+  permissionId Int
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
+}
+
+model AuthAccount {
+  id                 Int      @id @default(autoincrement())
+  userId             Int
+  provider           Provider
+  providerAccountId  String
+  passwordHash       String?   // only for LOCAL
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  token     String   @unique
+  expiresAt DateTime
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum Provider {
+  LOCAL
+  GOOGLE
+  GITHUB
+}
+
+
+
+model Problem {
+  problemId   Int     @id @default(autoincrement())
+  title       String
+  description String
+
+  topics      ProblemTopic[]
+}
+
+model Topic {
+  topicId     Int     @id @default(autoincrement())
+  topicName   String
+
+  subjectId   Int
+  subject     Subject @relation(fields: [subjectId], references: [subjectId])
+
+  problems    ProblemTopic[]
+}
+
+model Subject {
+  subjectId   Int     @id @default(autoincrement())
+  subjectName String
+
+  topics      Topic[]
+}
+
+model ProblemTopic {
+  problemId Int
+  topicId   Int
+
+  problem   Problem @relation(fields: [problemId], references: [problemId])
+  topic     Topic   @relation(fields: [topicId], references: [topicId])
+
+  @@id([problemId, topicId])
+}
